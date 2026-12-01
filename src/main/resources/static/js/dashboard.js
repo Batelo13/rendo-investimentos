@@ -455,7 +455,7 @@ const euEmail = ($("#view-admin")?.dataset.eu || "").toLowerCase();
 async function alterarPapelUsuario(id, nome, role) {
     const promover = role === "ADMIN";
     const { isConfirmed } = await Swal.fire({
-        title: promover ? `Tornar ${nome} administrador?` : `Tirar o acesso de administrador de ${nome}?`,
+        titleText: promover ? `Tornar ${nome} administrador?` : `Tirar o acesso de administrador de ${nome}?`,
         text: promover ? "A conta passa a ver e gerenciar todas as contas do site." : "A conta volta a ser um usuário comum.",
         icon: "question",
         showCancelButton: true,
@@ -474,7 +474,7 @@ async function alterarPapelUsuario(id, nome, role) {
 
 async function redefinirSenhaUsuario(id, nome) {
     const { value: senha } = await Swal.fire({
-        title: `Nova senha de ${nome}`,
+        titleText: `Nova senha de ${nome}`,
         input: "password",
         inputLabel: "8+ caracteres, com maiúscula e minúscula",
         inputAttributes: { autocomplete: "new-password", minlength: "8" },
