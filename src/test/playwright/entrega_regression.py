@@ -108,6 +108,27 @@ def admin_dialogo_nome_como_texto(browser) -> None:
 
     admin_criar_conta_sem_autopreenchimento(page)
     contexto.close()
+    menu_celular_fecha_ao_navegar(browser)
+
+
+def menu_celular_fecha_ao_navegar(browser) -> None:
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.goto(f"{BASE_URL}/login")
+    page.fill('input[name="username"]', ADMIN)
+    page.fill('input[name="password"]', SENHA)
+    page.locator(".sign-in button[type=submit]").click()
+    page.wait_for_url(f"{BASE_URL}/dashboard")
+    menu = page.locator("#sidebar")
+    for view in ("acoes", "operacoes"):
+        page.locator("#menuToggle").click()
+        page.wait_for_timeout(700)
+        assert menu.bounding_box()["x"] >= 0, "menu nao abriu"
+        page.locator(f'.nav-item[data-view="{view}"]').click()
+        page.wait_for_timeout(700)
+        caixa = menu.bounding_box()
+        assert caixa["x"] + caixa["width"] <= 0, f"menu continuou aberto apos ir para {view}: {caixa}"
+    page.close()
+    print("menu_celular_fecha_ao_navegar: PASS")
 
 
 def admin_criar_conta_sem_autopreenchimento(page) -> None:

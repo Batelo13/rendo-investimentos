@@ -44,7 +44,10 @@
                 duration: 520,
                 delay: Math.min(index, 6) * 45,
                 easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-                fill: 'both'
+                // 'backwards': segura o 1o quadro no atraso e, no fim, devolve o
+                // transform ao CSS. Com 'both' o translateY(0) final ficava preso
+                // e vencia o CSS -- o menu do celular nao fechava mais.
+                fill: 'backwards'
             }
         );
     }
