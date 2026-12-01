@@ -5,10 +5,12 @@ Chromium/Playwright e nao altera dados persistentes (o profile dev usa H2 em
 memoria e as respostas do fluxo de verificacao sao interceptadas).
 """
 
+import os
+
 from playwright.sync_api import Page, sync_playwright
 
 
-BASE_URL = "http://localhost:8080/login"
+BASE_URL = os.environ.get("RENDO_URL", "http://localhost:8080") + "/login"
 AUTH_REGIONS = ".form-container, .toggle-panel"
 THEME_SURFACES = {"dark": "#151922", "light": "#FFFFFF"}
 

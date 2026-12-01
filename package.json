@@ -1,5 +1,11 @@
 {
   "dependencies": {
     "sweetalert2": "^11.26.25"
+  },
+  "devDependencies": {
+    "c8": "^12.0.0"
+  },
+  "scripts": {
+    "test:coverage": "python src/test/playwright/cobertura_front.py && c8 report --temp-directory coverage/.v8 --reports-dir coverage --reporter=html --reporter=text --all --src src/main/resources/static/js --include \"src/main/resources/static/js/**\""
   }
 }
