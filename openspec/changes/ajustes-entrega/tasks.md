@@ -1,3 +1,0 @@
-- [ ] 1. Link "Voltar ao início" no login, nos dois lados (`login_tem_link_para_home`)
-- [ ] 2. Diálogos do admin mostram o nome como texto (`admin_dialogo_nome_como_texto`)
-- [ ] 3. Suíte, portão de segurança e arquivamento
