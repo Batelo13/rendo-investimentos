@@ -88,17 +88,27 @@ public class RendimentoService {
                 continue;
             }
 
-            BigDecimal valorAtual = precoMercado.multiply(posicao.quantidade());
-            BigDecimal valorInvestido = posicao.precoMedio().multiply(posicao.quantidade());
-            naoRealizado = naoRealizado.add(valorAtual).subtract(valorInvestido);
+            // Acao dos EUA: preco em USD, serie em R$. ponytail: usa o cambio da
+            // operacao mais recente do grupo ate t (nao ha historico de cambio);
+            // guardar o cambio junto do HistoricoCotacao se precisar do exato.
+            List<Operacao> doGrupo = grupo.getValue();
+            BigDecimal taxa = taxa(doGrupo.get(doGrupo.size() - 1));
+            BigDecimal ganho = precoMercado.subtract(posicao.precoMedio()).multiply(posicao.quantidade());
+            naoRealizado = naoRealizado.add(ganho.multiply(taxa));
         }
 
         BigDecimal realizado = ateT.stream()
                 .filter(o -> o.getTipo() == TipoOperacao.VENDA && o.getPrecoMedioNaVenda() != null)
-                .map(o -> o.getPrecoUnitario().subtract(o.getPrecoMedioNaVenda()).multiply(o.getQuantidade()))
+                .map(o -> o.getPrecoUnitario().subtract(o.getPrecoMedioNaVenda()).multiply(o.getQuantidade())
+                        .multiply(taxa(o)))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         return realizado.add(naoRealizado);
+    }
+
+    // Brasil grava 1; registros antigos podem nao ter cambio.
+    private static BigDecimal taxa(Operacao operacao) {
+        return operacao.getTaxaCambio() == null ? BigDecimal.ONE : operacao.getTaxaCambio();
     }
 
     /**

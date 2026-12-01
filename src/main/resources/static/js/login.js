@@ -135,8 +135,20 @@ function sincronizarEstadoAuth(mostrarCadastro, { moverFoco = false, animar = tr
         if (evento.target === toggle && evento.propertyName === 'transform') concluir();
     };
     toggle.addEventListener('transitionend', authTransitionHandler);
+    // Reserva para quando o transitionend nao vem (transicao cancelada). Com a
+    // thread ocupada a transicao comeca atrasada: se ainda estiver rodando,
+    // espera mais em vez de liberar o formulario no meio do slide.
+    const reserva = () => {
+        const emCurso = toggle.getAnimations().some(
+            (animacao) => animacao.transitionProperty === 'transform' && animacao.playState === 'running');
+        if (emCurso) {
+            authTransitionTimer = setTimeout(reserva, AUTH_TRANSITION_FALLBACK_MARGIN_MS);
+            return;
+        }
+        concluir();
+    };
     authTransitionTimer = setTimeout(
-        concluir,
+        reserva,
         duracaoMovimentoAuth() + AUTH_TRANSITION_FALLBACK_MARGIN_MS,
     );
 }
@@ -306,7 +318,8 @@ const validadores = {
     nome: (v) => v.trim().length >= 2,
     email: (v) => EMAIL_REGEX.test(v.trim()),
     cpf: (v) => onlyDigits(v).length === 11,
-    senha: (v) => v.length >= 8,
+    // Mesma regra do backend: 8+ caracteres, com maiuscula e minuscula.
+    senha: (v) => v.length >= 8 && /\p{Ll}/u.test(v) && /\p{Lu}/u.test(v),
 };
 
 function ligarValidacaoAoVivo(input, checar) {

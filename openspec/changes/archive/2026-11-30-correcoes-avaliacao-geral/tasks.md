@@ -1,0 +1,5 @@
+- [x] 1. Operações avulsas só COMPRA/VENDA (`naoRegistraTransferenciaAvulsaPorOperacoes`)
+- [x] 2. Trava da carteira em compra, venda, transferência e cancelamento (`comprasSimultaneasNaoDeixamSaldoNegativo`)
+- [x] 3. Rendimento de ações dos EUA em reais (`acaoDosEuaEntraNaSerieEmReais`)
+- [x] 4. Menu do celular fecha ao navegar (`menu_celular_fecha_ao_navegar`)
+- [x] 5. Suíte completa, Playwright, portão de segurança e arquivamento

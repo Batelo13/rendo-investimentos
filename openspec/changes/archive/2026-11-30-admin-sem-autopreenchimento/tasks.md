@@ -1,0 +1,2 @@
+- [x] 1. Campos do "Criar conta" somente leitura até o foco (`admin_criar_conta_sem_autopreenchimento`)
+- [x] 2. Suíte, Playwright e arquivamento

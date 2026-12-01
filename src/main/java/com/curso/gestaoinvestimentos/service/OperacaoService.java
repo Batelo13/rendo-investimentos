@@ -56,8 +56,13 @@ public class OperacaoService {
 
     @Transactional
     public OperacaoResponseDTO registrar(String emailUsuarioAutenticado, OperacaoRequestDTO dto) {
+        // Transferencia so pelo transferir() (par saida+entrada validado): avulsa,
+        // a ENTRADA criaria acoes sem pagar e a SAIDA deixaria posicao negativa.
+        if (dto.tipo() != TipoOperacao.COMPRA && dto.tipo() != TipoOperacao.VENDA) {
+            throw new RegraDeNegocioException("Tipo de operacao invalido aqui: use COMPRA ou VENDA");
+        }
         Usuario usuario = buscarUsuarioPorEmail(emailUsuarioAutenticado);
-        Carteira carteira = carteiraRepository.findByUsuarioId(usuario.getId())
+        Carteira carteira = carteiraRepository.travarPorUsuarioId(usuario.getId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Carteira nao encontrada para o usuario " + usuario.getId()));
 
         Acao acao = acaoRepository.findById(dto.acaoId())
@@ -142,6 +147,9 @@ public class OperacaoService {
         if (operacao.getStatus() == StatusOperacao.CANCELADA) {
             throw new RegraDeNegocioException("Operacao " + operacaoId + " ja esta cancelada");
         }
+        // Mesma trava de registrar/transferir: uma venda simultanea nao passa
+        // a checagem de posicao enquanto esta compra sai do historico.
+        carteiraRepository.travarPorUsuarioId(operacao.getCarteira().getUsuario().getId());
 
         List<Operacao> historico = operacaoRepository.findByCarteiraIdAndAcaoIdAndCorretoraIdAndStatusOrderByDataHoraAsc(
                 operacao.getCarteira().getId(), operacao.getAcao().getId(), operacao.getCorretora().getId(), StatusOperacao.ATIVA);
@@ -171,7 +179,7 @@ public class OperacaoService {
         }
 
         Usuario usuario = buscarUsuarioPorEmail(emailUsuarioAutenticado);
-        Carteira carteira = carteiraRepository.findByUsuarioId(usuario.getId())
+        Carteira carteira = carteiraRepository.travarPorUsuarioId(usuario.getId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Carteira nao encontrada para o usuario " + usuario.getId()));
 
         Acao acao = acaoRepository.findById(dto.acaoId())

@@ -73,6 +73,46 @@
     z-index: 1;
 }
 
+/* Caminho de volta para a landing, fora do contêiner que desliza: aparece
+   no lado de entrar e no de criar conta, e funciona sem JS. */
+.login-page > .voltar-home {
+    position: absolute;
+    top: 20px;
+    left: 24px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color var(--motion-fast) var(--ease-emphasized);
+}
+
+.login-page > .voltar-home svg {
+    width: 16px;
+    height: 16px;
+}
+
+.login-page > .voltar-home:hover {
+    color: var(--brand);
+}
+
+.login-page > .voltar-home:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+    .login-page > .voltar-home {
+        top: 16px;
+        left: 16px;
+    }
+}
+
 .login-container {
     border-color: var(--glass-border-highlight);
     border-radius: 28px;
@@ -636,7 +676,8 @@ button.link-discreto:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 @media (max-width: 700px) {
-    .login-page { padding: 14px; }
+    /* topo maior: espaco do link "Voltar ao inicio" */
+    .login-page { padding: 64px 14px 14px; }
     .login-container {
         width: 100%;
         max-width: 100%;
