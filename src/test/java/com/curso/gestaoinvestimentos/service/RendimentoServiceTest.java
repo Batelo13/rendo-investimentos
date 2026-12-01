@@ -149,6 +149,23 @@ class RendimentoServiceTest {
     }
 
     @Test
+    void acaoDosEuaEntraNaSerieEmReais() {
+        // Preco em USD, dolar a 5,00 gravado nas operacoes: a serie e em R$,
+        // como os demais valores do dashboard.
+        Operacao compra = op(TipoOperacao.COMPRA, "10", "100", T0, null);
+        compra.setTaxaCambio(new BigDecimal("5.00"));
+        Operacao venda = op(TipoOperacao.VENDA, "4", "110", T0.plusDays(1), "100");
+        venda.setTaxaCambio(new BigDecimal("5.00"));
+        dado(List.of(compra, venda), List.of(cotacao("130", T0.plusDays(2))));
+
+        List<RendimentoPontoDTO> serie = service.calcularSerie(CARTEIRA);
+
+        // realizado (110-100)x4x5 = 200; nao realizado (130-100)x6x5 = 900.
+        assertThat(valor(serie, 1)).isEqualByComparingTo("200");
+        assertThat(valor(serie, 2)).isEqualByComparingTo("1100");
+    }
+
+    @Test
     void vendaSemPrecoMedioRegistradoNaoEntraNoRealizado() {
         dado(List.of(op(TipoOperacao.COMPRA, "10", "100", T0, null),
                         op(TipoOperacao.VENDA, "10", "150", T0.plusDays(1), null)),
