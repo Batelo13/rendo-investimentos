@@ -99,7 +99,7 @@ class OperacaoServiceTransferenciaTest {
         usuario.setId(5L);
         carteira.setId(50L);
         when(usuarioRepository.findByEmail(EMAIL)).thenReturn(Optional.of(usuario));
-        when(carteiraRepository.findByUsuarioId(5L)).thenReturn(Optional.of(carteira));
+        when(carteiraRepository.travarPorUsuarioId(5L)).thenReturn(Optional.of(carteira));
         when(acaoRepository.findById(1L)).thenReturn(Optional.of(petr4));
         when(corretoraRepository.findById(10L)).thenReturn(Optional.of(origem));
         when(corretoraRepository.findById(20L)).thenReturn(Optional.of(destino));

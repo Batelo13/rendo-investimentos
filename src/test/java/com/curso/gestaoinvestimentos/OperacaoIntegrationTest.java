@@ -203,6 +203,30 @@ class OperacaoIntegrationTest {
         assertEquals(0, operacaoVenda.lucroPrejuizoRealizado().compareTo(new BigDecimal("-250.00")));
     }
 
+    // Transferencia so nasce por POST /operacoes/transferencias (par saida+entrada
+    // validado). Por POST /operacoes, uma ENTRADA criaria acoes sem pagar e uma
+    // SAIDA deixaria a posicao negativa sem checagem.
+    @Test
+    void naoRegistraTransferenciaAvulsaPorOperacoes() throws Exception {
+        cadastrarUsuario("esperto@example.com", "Senha1234", Role.USER);
+        Acao acao = cadastrarAcao("VALE3");
+        Corretora corretora = cadastrarCorretora(true);
+        MockHttpSession sessao = logar("esperto@example.com", "Senha1234");
+
+        for (TipoOperacao tipo : new TipoOperacao[]{TipoOperacao.TRANSFERENCIA_ENTRADA, TipoOperacao.TRANSFERENCIA_SAIDA}) {
+            OperacaoRequestDTO avulsa = new OperacaoRequestDTO(acao.getId(), corretora.getId(), tipo, new BigDecimal("1000"), new BigDecimal("1.00"));
+            mockMvc.perform(post("/operacoes")
+                            .session(sessao)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(avulsa)))
+                    .andExpect(status().isUnprocessableEntity());
+        }
+
+        mockMvc.perform(get("/carteiras/me").session(sessao))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
     @Test
     void deveBloquearOperacaoEmCorretoraNaoValidadaNaCvm() throws Exception {
         cadastrarUsuario("naovalidado@example.com", "Senha1234", Role.USER);
