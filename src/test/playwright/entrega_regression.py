@@ -3,6 +3,8 @@
 1. login_tem_link_para_home: "Voltar ao inicio" visivel nos dois lados e leva a "/".
 2. admin_dialogo_nome_como_texto: nome com marcacao aparece como texto no
    dialogo do admin (sem elemento criado).
+3. admin_criar_conta_sem_autopreenchimento: campos do "Criar conta" readonly
+   ate o foco (Chrome nao preenche) e digitaveis por mouse e Tab.
 
 Rode contra uma instancia descartavel (H2 em memoria), nunca contra dados reais:
   java -jar <jar> --server.port=8081 "--spring.datasource.url=jdbc:h2:mem:e2e;DB_CLOSE_DELAY=-1" \
@@ -102,8 +104,38 @@ def admin_dialogo_nome_como_texto(browser) -> None:
         assert titulo.locator("b").count() == 0, "nome virou HTML no dialogo"
         page.keyboard.press("Escape")
         titulo.wait_for(state="hidden")
-    contexto.close()
     print("admin_dialogo_nome_como_texto: PASS")
+
+    admin_criar_conta_sem_autopreenchimento(page)
+    contexto.close()
+
+
+def admin_criar_conta_sem_autopreenchimento(page) -> None:
+    form = page.locator("#formNovaConta")
+    campos = ("nome", "email", "cpf", "senha")
+    assert form.get_attribute("autocomplete") == "off"
+    for nome in campos:
+        assert form.locator(f'input[name="{nome}"]').get_attribute("readonly") is not None, nome
+    assert page.evaluate("() => !document.activeElement.closest('#formNovaConta')"), "campo com foco ao abrir"
+
+    form.locator('input[name="nome"]').click()
+    page.keyboard.type("Ana Nova")
+    page.keyboard.press("Tab")
+    page.keyboard.type("ana@teste.com")
+    page.keyboard.press("Tab")
+    page.keyboard.type(cpf_valido("390533447"))
+    page.keyboard.press("Tab")
+    page.keyboard.type(SENHA)
+    assert form.locator('input[name="nome"]').input_value() == "Ana Nova"
+    assert form.locator('input[name="email"]').input_value() == "ana@teste.com", "Tab nao liberou o email"
+    assert form.locator('input[name="senha"]').input_value() == SENHA
+
+    form.locator("#btnNovaConta").click()
+    page.locator("#tableUsuarios tbody tr", has_text="ana@teste.com").wait_for()
+    for nome in campos:
+        campo = form.locator(f'input[name="{nome}"]')
+        assert campo.input_value() == "" and campo.get_attribute("readonly") is not None, nome
+    print("admin_criar_conta_sem_autopreenchimento: PASS")
 
 
 if __name__ == "__main__":

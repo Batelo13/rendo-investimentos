@@ -510,6 +510,7 @@ async function criarContaAdmin(evento) {
         const conta = await api("/usuarios/admin", { method: "POST", body: JSON.stringify(corpo) });
         toast("Conta criada", `${conta.nome} já pode entrar.`);
         form.reset();
+        $$("input", form).forEach((campo) => campo.setAttribute("readonly", ""));
         carregarAdmin();
     } catch (e) {
         toast("Não foi possível criar a conta", e.message, "err");
@@ -1571,6 +1572,8 @@ function bind() {
     if ($("#view-admin")) {
         $("#tableUsuarios tbody").addEventListener("click", acaoAdmin);
         $("#formNovaConta").addEventListener("submit", criarContaAdmin);
+        // Campos nascem readonly (o Chrome nao preenche) e liberam no 1o foco.
+        $("#formNovaConta").addEventListener("focusin", (e) => e.target.removeAttribute?.("readonly"));
         $("#filterUsuarios").addEventListener("input", renderUsuariosAdmin);
         $("#btnUsuariosAnterior").addEventListener("click", () => carregarAdmin(admin.pagina - 1));
         $("#btnUsuariosProxima").addEventListener("click", () => carregarAdmin(admin.pagina + 1));
