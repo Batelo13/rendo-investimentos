@@ -60,3 +60,6 @@ data/
 ### Python ###
 __pycache__/
 *.pyc
+
+### Cobertura do frontend (npm run test:coverage) ###
+coverage/

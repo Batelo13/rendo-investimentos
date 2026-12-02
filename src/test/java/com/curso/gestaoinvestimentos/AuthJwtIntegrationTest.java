@@ -178,8 +178,10 @@ class AuthJwtIntegrationTest {
     void tokenAdulteradoDevolve401() throws Exception {
         cadastrar("jwt.adulterado@example.com", Role.USER, true);
         String token = token("jwt.adulterado@example.com");
-        char ultimo = token.charAt(token.length() - 1);
-        String adulterado = token.substring(0, token.length() - 1) + (ultimo == 'A' ? 'B' : 'A');
+        // Adultera o 1o caractere da assinatura: o ultimo so tem bits de preenchimento
+        // no base64url, e trocar A<->B ali nao muda a assinatura (teste intermitente).
+        int i = token.lastIndexOf('.') + 1;
+        String adulterado = token.substring(0, i) + (token.charAt(i) == 'A' ? 'B' : 'A') + token.substring(i + 1);
 
         api.perform(get("/carteiras/me/saldo").header("Authorization", "Bearer " + adulterado))
                 .andExpect(status().isUnauthorized());
